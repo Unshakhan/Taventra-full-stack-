@@ -28,7 +28,10 @@ export default function DashboardLayout() {
       {open && <div className="dash__scrim" onClick={() => setOpen(false)} />}
       <aside className={`dash__sidebar ${open ? 'is-open' : ''}`} aria-label="Dashboard navigation">
         <div className="dash__sidebar-head">
-          <span className="dash__brand">Taventra</span>
+          {/* <span className="dash__brand">Taventra</span> */}
+          <span className="dash__brand">
+  <img src="/login (2).png " alt="Taventra" style={{ height: 80, maxWidth: '100%', objectFit: 'contain' }} />
+</span>
           <button className="dash__close" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={20} /></button>
         </div>
         <div className="dash__switch">

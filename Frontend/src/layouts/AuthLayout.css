@@ -9,3 +9,5 @@
   .auth__brand { padding: var(--sp-5); flex-direction: row; align-items: center; }
   .auth__tagline { display: none; }
 }
+.auth__image { align-self: center; width: 100%; max-width: 420px; max-height: 50vh; object-fit: contain; border-radius: 12px; }
+@media (max-width: 800px) { .auth__image { display: none; } }

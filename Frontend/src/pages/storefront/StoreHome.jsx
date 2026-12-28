@@ -6,6 +6,8 @@ import { formatPrice } from '../../utils/format';
 import ProductCard from '../../components/storefront/ProductCard';
 import StoreImage from '../../components/storefront/StoreImage';
 import Section from '../../components/storefront/Section';
+import HeroCarousel from '../../components/storefront/HeroCarousel';
+import { stock } from '../../utils/theme';
 import Spinner from '../../components/common/Spinner';
 import EmptyState from '../../components/common/EmptyState';
 import '../../components/storefront/Storefront.css';
@@ -15,6 +17,7 @@ const GIFT_LIMIT = 2000;
 export default function StoreHome() {
   const { business } = useOutletContext();
   const base = `/store/${business.slug}`;
+  const bleed = { width: '100vw', marginLeft: 'calc(50% - 50vw)', marginTop: 'calc(-1 * clamp(16px, 4vw, 48px))' };
   const s = business.storeSettings;
   const { data, loading, error, reload } = useAsync(async () => {
     const [products, best] = await Promise.all([getStoreProducts(business.id), getBestSellers(business.id, 4)]);
@@ -28,30 +31,11 @@ export default function StoreHome() {
   const featured = products.filter((p) => p.featured).slice(0, 4);
   const newest = [...products].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
   const cats = Object.entries(products.reduce((m, p) => ({ ...m, [p.category]: (m[p.category] || 0) + 1 }), {}));
-  const heroPicks = (featured.length ? featured : products).slice(0, 2);
   const giftCount = products.filter((p) => p.price <= GIFT_LIMIT && p.stock > 0).length;
 
   return (
     <>
-      <section className="hero" style={s.banner ? { backgroundImage: `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)), url(${s.banner})` } : undefined}>
-        <div>
-          <h1>{business.name}</h1>
-          <p>{s.tagline || business.description}</p>
-          <div className="hero__actions">
-            <Link to={`${base}/products`} className="sf-btn sf-btn--light">Shop all products</Link>
-            {featured.length > 0 && <Link to={`${base}/products?featured=1`} className="sf-btn sf-btn--outline" style={{ color: 'inherit', borderColor: 'currentColor' }}>Featured picks</Link>}
-          </div>
-        </div>
-        {heroPicks.length > 0 && (
-          <div className="hero__aside">
-            {heroPicks.map((p) => (
-              <Link key={p.id} to={`${base}/product/${p.id}`} className="mini">
-                <StoreImage product={p} /><div><strong>{p.name}</strong><span>{formatPrice(p.price)}</span></div>
-              </Link>
-            ))}
-          </div>
-        )}
-      </section>
+      <div style={bleed}><HeroCarousel business={business} products={products} base={base} /></div>
 
       {products.length === 0 ? (
         <EmptyState icon={PackageOpen} title="Products are coming soon" text="This store is still adding its catalogue. Please check back shortly." />
@@ -60,7 +44,7 @@ export default function StoreHome() {
           <Section title="Shop by category">
             <div className="cat-grid">
               {cats.map(([c, n]) => (
-                <Link key={c} className="cat-card" to={`${base}/products?category=${encodeURIComponent(c)}`}>
+                <Link key={c} className="cat-card" style={{ backgroundImage: `linear-gradient(transparent,#000b),url("${products.find((p) => p.category === c && p.image)?.image || stock(c, 600, 750)}")` }} to={`${base}/products?category=${encodeURIComponent(c)}`}>
                   <strong>{c}</strong><span>{n} {n === 1 ? 'product' : 'products'}</span>
                 </Link>
               ))}
@@ -90,6 +74,19 @@ export default function StoreHome() {
               <div className="pgrid">{best.map((p) => <ProductCard key={p.id} product={p} base={base} />)}</div>
             </Section>
           )}
+
+          <section className="intro">
+              {/* <img src={stock(`${business.slug}-intro`, 900, 675)} alt="" /> */}
+              <img
+  src={`/about/${business.slug}/home.jpeg`}
+  alt="Welcome to Petals & Pearl"
+  onError={(e) => {
+    e.currentTarget.onerror = null;
+    e.currentTarget.src = stock(`${business.slug}-intro`, 900, 675);
+  }}
+/>
+            <div><h2>About {business.name}</h2><p>{s.story || business.description}</p><Link className="sf-btn" to={`${base}/about`}>Read our story</Link></div>
+          </section>
         </>
       )}
     </>

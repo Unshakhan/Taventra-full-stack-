@@ -22,6 +22,9 @@ const rules = {
   contactPhone: [required('Enter a contact number.'), phone()],
 };
 const TAGLINE_MAX = 120, PROMO_MAX = 80;
+import ThemeSettings from '../../components/dashboard/ThemeSettings';
+import AboutSettings from '../../components/dashboard/AboutSettings';
+
 const LOGO = { maxSide: 256, mime: 'image/png' };
 const BANNER = { maxSide: 1400, mime: 'image/jpeg', quality: 0.8 };
 
@@ -66,7 +69,7 @@ function StoreForm({ business: b }) {
     try {
       await updateStoreBranding(b.id, {
         profile: { name: f.name, description: f.description, address: f.address, logo: f.logo },
-        settings: { brandColor: f.brandColor, tagline: f.tagline.trim(), banner: f.banner, promoText: f.promoText.trim(), contactEmail: f.contactEmail.trim(), contactPhone: f.contactPhone.trim() },
+        settings: { tagline: f.tagline.trim(), banner: f.banner, promoText: f.promoText.trim(), contactEmail: f.contactEmail.trim(), contactPhone: f.contactPhone.trim() },
       });
       await refresh();
       notify('Store settings saved.');
@@ -131,7 +134,6 @@ function StoreForm({ business: b }) {
                 <FormField label="Logo" name="logo-file" type="file" accept="image/*" onChange={pickImage('logo', LOGO)} error={imgErr.logo} hint="PNG, JPG, WebP or SVG. Resized automatically." />
                 {f.logo && <div className="upload__preview"><img src={f.logo} alt="Logo preview" /><button type="button" className="link-btn upload__remove" onClick={() => set('logo', '')}><Trash2 size={14} /> Remove logo</button></div>}
               </div>
-              <div className="field"><label htmlFor="brandColor">Brand color</label><input id="brandColor" name="brandColor" type="color" value={f.brandColor} onChange={onChange} /><span className="field__hint">Used for buttons, links and the header of your store. Text color adjusts automatically.</span></div>
               <FormField label="Tagline" name="tagline" value={f.tagline} onChange={onChange} error={errors.tagline} maxLength={TAGLINE_MAX + 20} hint={`Shown on your store's home page. ${f.tagline.length}/${TAGLINE_MAX}`} />
               <div className="upload">
                 <FormField label="Banner image" name="banner-file" type="file" accept="image/*" onChange={pickImage('banner', BANNER)} error={imgErr.banner} hint="Wide image for the top of your home page. Optional." />
@@ -168,6 +170,9 @@ function StoreForm({ business: b }) {
           </aside>
         </div>
       </form>
+
+      <ThemeSettings business={b} />
+      <AboutSettings business={b} />
 
       <ConfirmDialog open={confirm === 'unpublish'} title="Unpublish your store?" confirmLabel="Unpublish" loading={pubBusy}
         message="Customers will no longer be able to visit your store or place orders. Your products and orders are kept, and you can publish again at any time."

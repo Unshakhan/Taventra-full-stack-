@@ -15,6 +15,8 @@ import Orders from './pages/dashboard/Orders';
 import StoreHome from './pages/storefront/StoreHome';
 import StoreProducts from './pages/storefront/StoreProducts';
 import ProductDetail from './pages/storefront/ProductDetail';
+import About from './pages/storefront/About';
+import Contact from './pages/storefront/Contact';
 import Cart from './pages/storefront/Cart';
 import Checkout from './pages/storefront/Checkout';
 import OrderConfirmation from './pages/storefront/OrderConfirmation';
@@ -54,6 +56,8 @@ export default function App() {
         <Route index element={<StoreHome />} />
         <Route path="products" element={<StoreProducts />} />
         <Route path="product/:productId" element={<ProductDetail />} />
+        <Route path="about" element={<About />} />
+        <Route path="contact" element={<Contact />} />
         <Route path="cart" element={<Cart />} />
         <Route path="checkout" element={<Checkout />} />
         <Route path="order/confirmed" element={<OrderConfirmation />} />
